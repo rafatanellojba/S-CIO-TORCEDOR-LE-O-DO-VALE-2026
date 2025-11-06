@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sócio Torcedor Leão do Vale - Joaçaba Futsal 2026</title>
+    <style>
+        /* Estilos CSS básicos para parecer um "formulário da web" moderno */
+        body { font-family: sans-serif; background-color: #f4f4f9; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h1 { color: #FF6600; text-align: center; margin-bottom: 25px; } /* Cor do time pode ser adaptada */
+        label { display: block; margin-bottom: 8px; font-weight: bold; }
+        input[type="text"], input[type="email"], input[type="tel"], select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        select { appearance: none; padding-right: 30px; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23007DBA%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-13%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2013l130.4%20129.5c3.7%203.6%207.9%205.4%2013%205.4s9.3-1.8%2013-5.4L287%2095.2c3.6-3.7%205.4-7.9%205.4-13%200-5-1.8-9.3-5.4-13z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 10px top 50%; background-size: 10px; }
+        button {
+            background-color: #FF6600; /* Cor primária */
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+        button:hover { background-color: #e65c00; }
+        .success-message, .error-message { text-align: center; padding: 15px; border-radius: 4px; margin-top: 20px; }
+        .success-message { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error-message { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🦁 Sócio Torcedor Leão do Vale 2026</h1>
+    <p>Preencha seus dados e escolha seu plano para finalizar o pagamento:</p>
+
+    <form id="socioForm">
+        <label for="nomeCompleto">Nome Completo:</label>
+        <input type="text" id="nomeCompleto" name="nomeCompleto" required>
+
+        <label for="email">E-mail:</label>
+        <input type="email" id="email" name="email" required>
+        
+        <label for="telefone">Telefone (DDD + Número):</label>
+        <input type="tel" id="telefone" name="telefone" required>
+
+        <label for="planoEscolhido">Qual seu plano Sócio torcedor Leão do Vale?</label>
+        <select id="planoEscolhido" name="planoEscolhido" required>
+            <option value="" disabled selected>-- Selecione um Plano --</option>
+            <option value="Plano Individual">Plano Individual</option>
+            <option value="Plano Casal">Plano Casal</option>
+            <option value="Plano Familia 2A-2C">Plano Sócio Família (2 adultos, 2 crianças)</option>
+            <option value="Plano Familia 1A-1C">Plano Sócio Família (1 adulto, 1 criança)</option>
+            <option value="Plano Familia 2A-1C">Plano Sócio Família (2 adultos, 1 criança)</option>
+            <option value="Plano Familia 2A-3C">Plano Sócio Família (2 adultos, 3 crianças)</option>
+        </select>
+
+        <button type="submit" id="submitButton">Continuar para o Pagamento</button>
+        <div id="statusMessage"></div>
+    </form>
+</div>
+
+<script>
+    // ** IMPORTANTE: SUBSTITUA ESTA URL PELA URL DO SEU GOOGLE APPS SCRIPT! **
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwFM25L8tlq5smSw6BuY-Ill8sRielqn9p3ijMnRFIkV0KB8akK5XyFaOS5NjF5UB4/exec';
+
+    // Mapeamento dos planos para os links do Asaas
+    const PAYMENT_LINKS = {
+        'Plano Individual': 'https://www.asaas.com/c/8rmeyjbke3xmlwz5',
+        'Plano Casal': 'https://www.asaas.com/c/6c6jxs6dm8a369tt',
+        'Plano Familia 2A-2C': 'https://www.asaas.com/c/28nykwwkcffpfch5',
+        'Plano Familia 1A-1C': 'https://www.asaas.com/c/7qujjgdtqk8icube',
+        'Plano Familia 2A-1C': 'https://www.asaas.com/c/8s2i8exp3drcrzyb',
+        'Plano Familia 2A-3C': 'https://www.asaas.com/c/myfnqpytadvz2und'
+    };
+
+    document.getElementById('socioForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const form = e.target;
+        const formData = new FormData(form);
+        const plano = formData.get('planoEscolhido');
+        const statusMessage = document.getElementById('statusMessage');
+        const submitButton = document.getElementById('submitButton');
+
+        // 1. Desabilita o botão e mostra mensagem de processamento
+        submitButton.disabled = true;
+        submitButton.textContent = 'Processando e Redirecionando...';
+        statusMessage.innerHTML = ''; // Limpa mensagens anteriores
+
+        // 2. Prepara os dados para o Google Apps Script
+        const object = {};
+        formData.forEach((value, key) => {
+            object[key] = value;
+        });
+
+        // 3. Envia os dados para a Planilha Google (via Apps Script)
+        fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            mode: 'cors', // Necessário para evitar problemas de CORS
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: new URLSearchParams(object)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.result === 'success') {
+                statusMessage.innerHTML = '<div class="success-message">Dados salvos com sucesso! Redirecionando...</div>';
+                
+                // 4. Redirecionamento condicional para o Asaas
+                const redirectLink = PAYMENT_LINKS[plano];
+                if (redirectLink) {
+                    setTimeout(() => {
+                        window.location.href = redirectLink; // Redireciona o usuário
+                    }, 1500); // Espera 1.5s para o usuário ver a mensagem de sucesso
+                } else {
+                    statusMessage.innerHTML = '<div class="error-message">Erro: Link de pagamento não encontrado para o plano escolhido.</div>';
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Continuar para o Pagamento';
+                }
+
+            } else {
+                // Erro no salvamento do Apps Script
+                statusMessage.innerHTML = `<div class="error-message">Erro ao salvar os dados: ${data.error}. Tente novamente.</div>`;
+                submitButton.disabled = false;
+                submitButton.textContent = 'Continuar para o Pagamento';
+            }
+        })
+        .catch(error => {
+            // Erro de conexão ou na requisição
+            statusMessage.innerHTML = `<div class="error-message">Erro de conexão: ${error.message}. Tente novamente.</div>`;
+            submitButton.disabled = false;
+            submitButton.textContent = 'Continuar para o Pagamento';
+        });
+    });
+</script>
+
+</body>
+</html>
